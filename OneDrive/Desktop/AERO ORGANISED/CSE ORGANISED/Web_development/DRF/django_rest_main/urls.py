@@ -8,10 +8,10 @@ urlpatterns = [
     # webapp endpoint
     path('students/', include("students.urls")),
     
-    
     # api endpoints
     path('api/v1/', include("api.urls")),
 ]
+
 # web app endpoints ----  accessed by browser
 # api endpoints ----  only accessed programatically
 
