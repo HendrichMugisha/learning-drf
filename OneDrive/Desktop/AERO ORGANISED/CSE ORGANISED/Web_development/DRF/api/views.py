@@ -8,6 +8,12 @@ from .serializers import StudentSerializer
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.decorators import api_view
+from rest_framework.views import APIView
+
+from .serializers import EmployeeSerializer
+from employees.models import Employee
+
+from django.http import Http404
 
 # this only allows the get request
 @api_view(['GET', 'POST'])
@@ -52,6 +58,7 @@ def StudentDetailView(request, pk):
         # this literally passes the serialised data to the frontend
         return Response(serializer.data, status=status.HTTP_200_OK)
     
+    # put method is for update  the data of the student 
     elif request.method == 'PUT':
         # accept the data 
         serializer = StudentSerializer(
@@ -63,7 +70,91 @@ def StudentDetailView(request, pk):
             return Response(serializer.data, status=status.HTTP_200_OK)
         else:
             return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
-        
+    
+    # and obviously this is for deletting the datta
     elif request.method == 'DELETE':
         student.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+    
+    
+    
+    # 
+
+
+
+# ========== class based views ===========
+
+
+
+
+
+# the class will decid ewhich function to execute according to the request
+
+
+class Employees(APIView):
+    
+    # the get method is a member function of the function
+    def get(self, request):
+        # get the data
+        employees = Employee.objects.all()
+        # serialise the datta
+        serializer = EmployeeSerializer(employees, many=True)
+        # serve the data
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    def post(self, request):
+        # accept the data and deserialise it
+        serializer = EmployeeSerializer(data = request.data)
+        # check if the data is valid
+        if serializer.is_valid():
+            # save it if it is indeed valid
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        # or else
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    
+class EmployeeDetail(APIView):
+    # get this student from the database
+    def get_object(self, pk):
+        try:
+            return Employee.objects.get(pk=pk)
+        except Employee.DoesNotExist:
+            raise Http404
+    
+    def get(self, request, pk):
+        # get the employee
+        employee = self.get_object(pk)
+        # serialiser
+        serializer = EmployeeSerializer(employee)
+        # serve the data
+        return Response(serializer.data, status=status.HTTP_200_OK)
+    
+    # this is the put that will update the datta
+    def put(self, request, pk):
+        # accept the data
+        employee = self.get_object(pk)
+        # serialiser
+        serializer = EmployeeSerializer(employee, #this enables the serialiser know which employee to update
+                                        data= request.data #this then passess int he updated data
+                                        )
+        if serializer.is_valid():
+            # save the data
+            serializer.save()
+            
+            return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    def delete(self, request, pk):
+        # accept the data
+        # get the employee
+        employee = self.get_object(pk)
+        # delete the employees
+        employee.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+    
+# ListModelMixin
+# CreateModelMixin
+# RetrieveModelMixin
+# UpdateModelMixin
+# DestroyModelMixin
