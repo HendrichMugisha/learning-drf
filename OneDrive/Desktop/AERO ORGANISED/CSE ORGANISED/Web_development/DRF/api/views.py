@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.views import APIView
+from rest_framework import generics, mixins
 
 from .serializers import EmployeeSerializer
 from employees.models import Employee
@@ -81,80 +82,133 @@ def StudentDetailView(request, pk):
     # 
 
 
-
-# ========== class based views ===========
-
-
-
-
-
-# the class will decid ewhich function to execute according to the request
-
-
-class Employees(APIView):
+# ===============   USE OF MIXINS ==========
+class Employees(mixins.ListModelMixin, mixins.CreateModelMixin, generics.GenericAPIView):
+    # get all the data
+    queryset = Employee.objects.all()
+#   load the already created serializer
+    serializer_class = EmployeeSerializer
     
-    # the get method is a member function of the function
     def get(self, request):
-        # get the data
-        employees = Employee.objects.all()
-        # serialise the datta
-        serializer = EmployeeSerializer(employees, many=True)
-        # serve the data
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return self.list(request)
     
     def post(self, request):
-        # accept the data and deserialise it
-        serializer = EmployeeSerializer(data = request.data)
-        # check if the data is valid
-        if serializer.is_valid():
-            # save it if it is indeed valid
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        # or else
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return self.create(request)
     
+class EmployeeDetail(mixins.UpdateModelMixin, mixins.RetrieveModelMixin, mixins.DestroyModelMixin, generics.GenericAPIView):
+    # get all the data
+    queryset = Employee.objects.all()
+#   load the already created serializer
+    serializer_class = EmployeeSerializer
     
-class EmployeeDetail(APIView):
-    # get this student from the database
-    def get_object(self, pk):
-        try:
-            return Employee.objects.get(pk=pk)
-        except Employee.DoesNotExist:
-            raise Http404
-    
+    # ===== get one employee  =====
     def get(self, request, pk):
-        # get the employee
-        employee = self.get_object(pk)
-        # serialiser
-        serializer = EmployeeSerializer(employee)
-        # serve the data
-        return Response(serializer.data, status=status.HTTP_200_OK)
-    
-    # this is the put that will update the datta
+        # this get the single employee
+        return self.retrieve(request, pk)
+
+    # ==== update the data===== 
     def put(self, request, pk):
-        # accept the data
-        employee = self.get_object(pk)
-        # serialiser
-        serializer = EmployeeSerializer(employee, #this enables the serialiser know which employee to update
-                                        data= request.data #this then passess int he updated data
-                                        )
-        if serializer.is_valid():
-            # save the data
-            serializer.save()
-            
-            return Response(serializer.data, status=status.HTTP_200_OK)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+        return self.update(request, pk)
+    # === destroy the objec ====
     
     def delete(self, request, pk):
-        # accept the data
-        # get the employee
-        employee = self.get_object(pk)
-        # delete the employees
-        employee.delete()
-        return Response(status=status.HTTP_204_NO_CONTENT)
+        return self.destroy(request, pk)
+# ======= this is the stuff of mixins
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# # ========== class based views ===========
+
+
+
+
+
+# # the class will decid ewhich function to execute according to the request
+
+
+# class Employees(APIView):
     
-# ListModelMixin
-# CreateModelMixin
-# RetrieveModelMixin
-# UpdateModelMixin
-# DestroyModelMixin
+#     # the get method is a member function of the function
+#     def get(self, request):
+#         # get the data
+#         employees = Employee.objects.all()
+#         # serialise the datta
+#         serializer = EmployeeSerializer(employees, many=True)
+#         # serve the data
+#         return Response(serializer.data, status=status.HTTP_200_OK)
+    
+#     def post(self, request):
+#         # accept the data and deserialise it
+#         serializer = EmployeeSerializer(data = request.data)
+#         # check if the data is valid
+#         if serializer.is_valid():
+#             # save it if it is indeed valid
+#             serializer.save()
+#             return Response(serializer.data, status=status.HTTP_201_CREATED)
+#         # or else
+#         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+    
+# class EmployeeDetail(APIView):
+#     # get this student from the database
+#     def get_object(self, pk):
+#         try:
+#             return Employee.objects.get(pk=pk)
+#         except Employee.DoesNotExist:
+#             raise Http404
+    
+#     def get(self, request, pk):
+#         # get the employee
+#         employee = self.get_object(pk)
+#         # serialiser
+#         serializer = EmployeeSerializer(employee)
+#         # serve the data
+#         return Response(serializer.data, status=status.HTTP_200_OK)
+    
+#     # this is the put that will update the datta
+#     def put(self, request, pk):
+#         # accept the data
+#         employee = self.get_object(pk)
+#         # serialiser
+#         serializer = EmployeeSerializer(employee, #this enables the serialiser know which employee to update
+#                                         data= request.data #this then passess int he updated data
+#                                         )
+#         if serializer.is_valid():
+#             # save the data
+#             serializer.save()
+            
+#             return Response(serializer.data, status=status.HTTP_200_OK)
+#         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+#     def delete(self, request, pk):
+#         # accept the data
+#         # get the employee
+#         employee = self.get_object(pk)
+#         # delete the employees
+#         employee.delete()
+#         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    
+# ListModelMixin  -- get all of them
+# CreateModelMixin --- post
+# RetrieveModelMixin  ---get one of them
+# UpdateModelMixin   ----- put 
+# DestroyModelMixin   --- delete
