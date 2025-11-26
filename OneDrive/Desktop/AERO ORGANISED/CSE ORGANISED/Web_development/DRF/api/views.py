@@ -81,39 +81,64 @@ def StudentDetailView(request, pk):
     
     # 
 
+# ============= generics =================
+
+# this will list and create the object
+class Employees(generics.ListCreateAPIView):
+    # this is used to list the employees
+    queryset = Employee.objects.all()
+    serializer_class = EmployeeSerializer
+
+# this is for retrieving a single employee based on the pk
+class EmployeeDetail(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Employee.objects.all()
+    serializer_class = EmployeeSerializer
+    lookup_field = 'pk'
+
+
+
+
+
+
+
+
+
+
+
+
 
 # ===============   USE OF MIXINS ==========
-class Employees(mixins.ListModelMixin, mixins.CreateModelMixin, generics.GenericAPIView):
-    # get all the data
-    queryset = Employee.objects.all()
-#   load the already created serializer
-    serializer_class = EmployeeSerializer
+# class Employees(mixins.ListModelMixin, mixins.CreateModelMixin, generics.GenericAPIView):
+#     # get all the data
+#     queryset = Employee.objects.all()
+# #   load the already created serializer
+#     serializer_class = EmployeeSerializer
     
-    def get(self, request):
-        return self.list(request)
+#     def get(self, request):
+#         return self.list(request)
     
-    def post(self, request):
-        return self.create(request)
+#     def post(self, request):
+#         return self.create(request)
     
-class EmployeeDetail(mixins.UpdateModelMixin, mixins.RetrieveModelMixin, mixins.DestroyModelMixin, generics.GenericAPIView):
-    # get all the data
-    queryset = Employee.objects.all()
-#   load the already created serializer
-    serializer_class = EmployeeSerializer
+# class EmployeeDetail(mixins.UpdateModelMixin, mixins.RetrieveModelMixin, mixins.DestroyModelMixin, generics.GenericAPIView):
+#     # get all the data
+#     queryset = Employee.objects.all()
+# #   load the already created serializer
+#     serializer_class = EmployeeSerializer
     
-    # ===== get one employee  =====
-    def get(self, request, pk):
-        # this get the single employee
-        return self.retrieve(request, pk)
+#     # ===== get one employee  =====
+#     def get(self, request, pk):
+#         # this get the single employee
+#         return self.retrieve(request, pk)
 
-    # ==== update the data===== 
-    def put(self, request, pk):
-        return self.update(request, pk)
-    # === destroy the objec ====
+#     # ==== update the data===== 
+#     def put(self, request, pk):
+#         return self.update(request, pk)
+#     # === destroy the objec ====
     
-    def delete(self, request, pk):
-        return self.destroy(request, pk)
-# ======= this is the stuff of mixins
+#     def delete(self, request, pk):
+#         return self.destroy(request, pk)
+# # ======= this is the stuff of mixins
 
 
 
