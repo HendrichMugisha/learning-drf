@@ -1,6 +1,6 @@
 from django.db import models
 
-# Create your models here.
+# this is the employee model that stores the employee data in the db
 class Employee(models.Model):
     emp_id = models.CharField(max_length=20)
     emp_name = models.CharField(max_length=50)

@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 
 # Create your views here.
 from django.http import JsonResponse
@@ -9,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.views import APIView
-from rest_framework import generics, mixins
+from rest_framework import generics, mixins, viewsets
 
 from .serializers import EmployeeSerializer
 from employees.models import Employee
@@ -81,29 +81,74 @@ def StudentDetailView(request, pk):
     
     # 
 
-# ============= generics =================
+# ==================    VIEWSETS ===========
 
-# this will list and create the object
-class Employees(generics.ListCreateAPIView):
-    # this is used to list the employees
+class EmployeeViewSet(viewsets.ModelViewSet):
     queryset = Employee.objects.all()
     serializer_class = EmployeeSerializer
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+'''
+# =============  VIEWSETS =========
+class EmployeeViewSet(viewsets.ViewSet):
+    def list(self, request):
+        queryset = Employee.objects.all()
+        serializer = EmployeeSerializer(queryset, many=True)
+        
+        return Response(serializer.data)
+    
+    def create(self, request):
+        serializer = EmployeeSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+
+
+    def retrieve(self, request, pk):
+        employee = get_object_or_404(Employee, pk= pk)
+        serializer = EmployeeSerializer(employee)
+        return Response(serializer.data)
+'''
+
+"""
+# ============= generics =================
+
+# this is used to list all the employees in the db
+class Employees(generics.ListCreateAPIView):
+    # this grabs all the employees
+    queryset = Employee.objects.all()
+    
+    # this serialises them ready to be served
+    serializer_class = EmployeeSerializer
+    # the employee serializer was created in the serializers.py
 
 # this is for retrieving a single employee based on the pk
 class EmployeeDetail(generics.RetrieveUpdateDestroyAPIView):
+    # get all the objects in the db
     queryset = Employee.objects.all()
+    # serialise it
     serializer_class = EmployeeSerializer
+    # look for the dude with the specific pk
     lookup_field = 'pk'
 
-
-
-
-
-
-
-
-
-
+"""
 
 
 
