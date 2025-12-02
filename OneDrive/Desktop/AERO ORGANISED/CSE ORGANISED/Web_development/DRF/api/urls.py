@@ -24,7 +24,11 @@ urlpatterns =[
     # path('employees/<int:pk>/', views.EmployeeDetail.as_view())
 
         # ====== use of routers =========
-        path('', include(router.urls))
+   path('', include(router.urls)),
+        
+        # ====== this is for the blogs=======
+    path('blogs/', views.BlogsView.as_view()),
+    path('comments/', views.CommentsView.as_view()),
 
 
 ]

@@ -3,6 +3,8 @@ from django.shortcuts import get_object_or_404, render
 # Create your views here.
 from django.http import JsonResponse
 from django.shortcuts import render
+from blogs.models import Blog, Comment
+from blogs.serializers import BlogSerializer, CommentSerializer
 from students.models import Student
 from .serializers import StudentSerializer
 from rest_framework.response import Response
@@ -81,28 +83,26 @@ def StudentDetailView(request, pk):
     
     # 
 
+class BlogsView(generics.ListCreateAPIView):
+    queryset = Blog.objects.all()
+    serializer_class = BlogSerializer
+
+class CommentsView(generics.ListCreateAPIView):
+    queryset = Comment.objects.all()
+    serializer_class = CommentSerializer
+
+
+
+
+
+
+
+
 # ==================    VIEWSETS ===========
 
 class EmployeeViewSet(viewsets.ModelViewSet):
     queryset = Employee.objects.all()
     serializer_class = EmployeeSerializer
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 '''

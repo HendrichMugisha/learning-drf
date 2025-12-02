@@ -44,6 +44,8 @@ INSTALLED_APPS = [
     'api',
     # this is the employees app
     'employees',
+    
+    'blogs',
 ]
 
 MIDDLEWARE = [
